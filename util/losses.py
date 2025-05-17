@@ -4,7 +4,7 @@ from torch.nn import CrossEntropyLoss
 from torch.nn import functional as F
 
     
-def compute_intermediate_loss(config, lm_head, model_dim, lm_logits=None, labels=None, all_hidden_states=None, layer_transformation=None):
+def compute_intermediate_loss(config, lm_head, model_dim, lm_logits=None, labels=None, all_hidden_states=None, layer_transformation=None, g_fn=None, difficulty_fn = None):
     """ train both the last and intermediate layers for Early-Exit or Shallow-Deep framework
     """
     loss = None
@@ -25,6 +25,38 @@ def compute_intermediate_loss(config, lm_head, model_dim, lm_logits=None, labels
                 else lm_head(all_hidden_states[i] * scale_factor) for i in range(len(all_hidden_states))]
             loss = sum([(idx + 1) * loss_fct(ll.view(-1, ll.size(-1)), labels.view(-1)) for idx, ll in enumerate(all_lm_logits)])
             loss = loss / sum([idx + 1 for idx in range(len(all_lm_logits))])
+        
+        elif config.intermediate_loss_fn == 'weighted_ce_with_gating':
+            assert all_hidden_states is not None
+            scale_factor = model_dim ** -0.5 if config.tie_word_embeddings else 1
+
+            all_lm_logits = [
+                lm_head(all_hidden_states[i] * scale_factor)
+                for i in range(len(all_hidden_states))
+            ]
+
+            total_loss = 0.0
+            weights = [idx + 1 for idx in range(len(all_lm_logits))]
+
+            for idx, ll in enumerate(all_lm_logits):
+                logits = ll.view(-1, ll.size(-1))              # [batch * seq_len, vocab_size]
+                target = labels.view(-1)                       # [batch * seq_len]
+                per_token_loss = loss_fct(logits, target)      # [batch * seq_len]
+
+                # Gating function g(x)
+                h_i = all_hidden_states[idx]                   # [batch, seq_len, hidden_dim]
+                g_x = g_fn(h_i).view(-1)                       # [batch * seq_len]
+
+                # Optional: Difficulty-aware modulation d(x), default = 1.0
+                d_x = difficulty_fn(h_i).view(-1) if difficulty_fn else 1.0
+
+                # Final per-token loss (modulated by g and d)
+                modulated_loss = per_token_loss + (1 - per_token_loss) * g_x * d_x
+
+                # Mean loss for this exit
+                total_loss += weights[idx] * modulated_loss.mean()
+
+            loss = total_loss / sum(weights)
             
         elif config.intermediate_loss_fn in ['shallowdeep_ce', 'shallowdeep_kd_dyna', 'shallowdeep_kd_last', 'shallowdeep_kd_unif']:
             assert all_hidden_states is not None

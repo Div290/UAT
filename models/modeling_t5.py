@@ -677,6 +677,7 @@ class EffT5Stack(T5Stack):
                             logits,
                             hidden_,
                             cm_head,
+                            i,
                             config=self.config,
                             pos_time=past_key_value[0].shape[2] + 1 if past_key_value is not None else 1,
                         )
@@ -757,6 +758,21 @@ class EffT5Stack(T5Stack):
             cross_attentions=all_cross_attentions,
         )
 
+class GatingNN(nn.Module):
+    def __init__(self, hidden_dim, dropout=0.1):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(hidden_dim, 1),
+            # nn.ReLU(),
+            # nn.Dropout(dropout),
+            # nn.Linear(hidden_dim // 2, 1),
+            nn.Sigmoid()
+        )
+
+    def forward(self, x):  # x: [batch_size, seq_len, hidden_dim]
+        return self.net(x).squeeze(-1)  # [batch_size, seq_len]
+
+
 
 class EffT5ForConditionalGeneration(T5ForConditionalGeneration):
     def __init__(self, config):
@@ -779,6 +795,7 @@ class EffT5ForConditionalGeneration(T5ForConditionalGeneration):
         self.decoder = EffT5Stack(decoder_config, self.shared)
 
         self.lm_head = nn.Linear(config.d_model, config.vocab_size, bias=False)
+        self.g = GatingNN(config.d_model)
         
         if self.config.exit_conf_type == 'meta' or self.config.shallow2deep_conf_type:
             self.cm_head = nn.Sequential(
@@ -859,7 +876,7 @@ class EffT5ForConditionalGeneration(T5ForConditionalGeneration):
         if not self.config.output_hidden_states_decoder or not self.training:
             loss = self.compute_model_loss(lm_logits, labels)
         elif self.config.intermediate_loss_fn is not None:
-            loss = compute_intermediate_loss(self.config, self.lm_head, self.model_dim, lm_logits, labels, decoder_outputs[2][1:], self.layer_transformation)
+            loss = compute_intermediate_loss(self.config, self.lm_head, self.model_dim, lm_logits, labels, decoder_outputs[2][1:], self.layer_transformation, self.g)
         elif self.config.train_meta_cm_head:
             loss = compute_cm_head_loss(self.config, self.lm_head, self.cm_head, self.model_dim, decoder_outputs[2][1:])
 

@@ -27,6 +27,7 @@ import sys
 import nltk
 import numpy as np
 from copy import deepcopy
+from filelock import FileLock
 
 import datasets
 import evaluate
