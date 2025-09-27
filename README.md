@@ -1,29 +1,66 @@
+# 🚀 Beyond Greedy Exits: Improved Early Exit Decisions for Risk Control and Reliability  
 
-# Beyond Greedy Exits: Improved Early Exit Decisions for Risk Control and Reliability
+![Python](https://img.shields.io/badge/Python-3.8%2B-blue)
+![PyTorch](https://img.shields.io/badge/PyTorch-%5E1.12-red)
+![Transformers](https://img.shields.io/badge/Transformers-%5E4.0-purple)
+![HuggingFace](https://img.shields.io/badge/HuggingFace-%5E5.0-orange)
+![GitHub stars](https://img.shields.io/github/stars/Div290/UAT?style=social)
 
-This repository contains the official implementation of **Beyond Greedy Exits: Improved Early Exit Decisions for Risk Control and Reliability**. The results presented in the paper can be reproduced by following the steps outlined below.
+> **Beyond Greedy Exits:** Improved Early Exit Decisions for Risk Control and Reliability
+
+This repository contains code and instructions to reproduce the experiments from our paper:
+
+**Divya Jyoti Bajpai et al., "Beyond Greedy Exits: Improved Early Exit Decisions for Risk Control and Reliability", Proceedings of [Conference Name], 2025.**
+
+---
+
+## 🚀 Features
+
+- Implements adaptive early exit strategies for deep neural networks
+- Risk-aware decision-making for intermediate exits
+- Supports multiple datasets and tasks
+- Modular, easy-to-run scripts for reproducing experiments
+- Fully documented and ready for extension
+
+---
 
 ## 🛠 Installation
+### 1️⃣ Setup Environment
 
-### 1️⃣ Setting Up the Environment
-Ensure you have [Miniconda](https://docs.conda.io/en/latest/miniconda.html) or [Anaconda](https://www.anaconda.com/) installed. Then, create and run the command:
+Ensure you have [Miniconda](https://docs.conda.io/en/latest/miniconda.html) or [Anaconda](https://www.anaconda.com/) installed.
 
+Clone the repository and install dependencies:
+
+```bash
+# Clone repository
+git clone https://github.com/Div290/UAT.git
+cd UAT
+```
+
+
+### Install required packages
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2️⃣ Dataset Preparation
-Download and preprocess the required datasets before training. Ensure they are stored in the appropriate directories as mentioned in the configuration files.
 
-### 🚀 Experiments
+---
 
-For any task and dataset run:
+### 🚀 Running Experiments For any task and dataset, run:
 
-```bash
-bash run_[TASK_NAME]_[DATASET_NAME]
+``` bash
+run_[TASK_NAME]_[DATASET_NAME].sh
 ```
- Note that both training and inference can be performed from the same file.
+
+---
 
 
- We acknowledge the repository [FREE](https://github.com/raymin0223/fast_robust_early_exit/tree/main?tab=readme-ov-file) for making their work publically available.
+### 📜 Citation
 
+If you use this repository or the methods described in the paper, please cite:
+
+```bibtex
+Coming Soon...
+```
+### 🤝 Acknowledgement
+We gratefully acknowledge the repository [**FREE**](https://github.com/raymin0223/fast_robust_early_exit/tree/main?tab=readme-ov-file) for making their work publicly available.
