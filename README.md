@@ -5,6 +5,7 @@
 ![Transformers](https://img.shields.io/badge/Transformers-%5E4.0-purple)
 ![HuggingFace](https://img.shields.io/badge/HuggingFace-%5E5.0-orange)
 ![GitHub stars](https://img.shields.io/github/stars/Div290/UAT?style=social)
+![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)
 
 > **Beyond Greedy Exits:** Improved Early Exit Decisions for Risk Control and Reliability
 
@@ -60,7 +61,16 @@ run_[TASK_NAME]_[DATASET_NAME].sh
 If you use this repository or the methods described in the paper, please cite:
 
 ```bibtex
+
 Coming Soon...
 ```
+
+
+### 🧾 License
+
+This project is licensed under the [Apache License 2.0](LICENSE).
+
+
+
 ### 🤝 Acknowledgement
 We gratefully acknowledge the repository [**FREE**](https://github.com/raymin0223/fast_robust_early_exit/tree/main?tab=readme-ov-file) for making their work publicly available.
